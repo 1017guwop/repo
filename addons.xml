@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.4" provider-name="KinoPlus">
+<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.5" provider-name="KinoPlus">
     <requires>
         <import addon="xbmc.addon" version="12.0.0"/>
     </requires>
     <extension point="xbmc.addon.repository" name="KinoPlus Repository">
         <dir>
-            <info compressed="false">https://1017guwop.github.io/repo/addons.xml</info>
-            <checksum>https://1017guwop.github.io/repo/addons.xml.md5</checksum>
-            <datadir zip="true">https://1017guwop.github.io/repo/</datadir>
+            <info compressed="false">https://raw.githubusercontent.com/1017guwop/repo/main/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/1017guwop/repo/main/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/1017guwop/repo/main/</datadir>
         </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
