@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'upload/*.zip'
+      - '.github/workflows/build_repo.yml'
   workflow_dispatch:
 
 permissions:
@@ -18,12 +19,16 @@ jobs:
           python3 - << 'EOF'
           import os, re, glob, shutil, hashlib, zipfile
 
+          def find_addon_xml(zf):
+              candidates = [n for n in zf.namelist() if n.endswith("addon.xml") and n.count("/") <= 1]
+              return sorted(candidates, key=len)[0] if candidates else None
+
           for zpath in glob.glob("upload/*.zip"):
               with zipfile.ZipFile(zpath, "r") as zf:
-                  xml_files = [n for n in zf.namelist() if n.endswith("/addon.xml") and n.count("/") == 1]
-                  if not xml_files:
+                  xml_name = find_addon_xml(zf)
+                  if not xml_name:
                       continue
-                  xml_data = zf.read(xml_files[0]).decode("utf-8")
+                  xml_data = zf.read(xml_name).decode("utf-8")
                   m_id = re.search(r'<addon[^>]+id="([^"]+)"', xml_data)
                   m_ver = re.search(r'<addon[^>]+version="([^"]+)"', xml_data)
                   if m_id and m_ver:
@@ -40,9 +45,9 @@ jobs:
 
           def process_zip(zip_rel_path):
               with zipfile.ZipFile(zip_rel_path, "r") as zf:
-                  xml_files = [n for n in zf.namelist() if n.endswith("/addon.xml") and n.count("/") == 1]
-                  if xml_files:
-                      raw = zf.read(xml_files[0]).decode("utf-8")
+                  xml_name = find_addon_xml(zf)
+                  if xml_name:
+                      raw = zf.read(xml_name).decode("utf-8")
                       m_id = re.search(r'<addon[^>]+id="([^"]+)"', raw)
                       aid = m_id.group(1) if m_id else zip_rel_path
                       if aid not in seen_ids:
@@ -51,11 +56,14 @@ jobs:
                           fname = os.path.basename(zip_rel_path)
                           html_links.append(f'<a href="{zip_rel_path}">{fname}</a><br>')
 
-          for folder in sorted(os.listdir(".")):
-              if os.path.isdir(folder) and not folder.startswith(".") and folder != "upload":
-                  zips = sorted(glob.glob(f"{folder}/*.zip"))
-                  if zips:
-                      process_zip(zips[-1].replace("\\", "/"))
+          # Nejprve repozitar, pak ostatni slozky
+          folders = sorted([f for f in os.listdir(".") if os.path.isdir(f) and not f.startswith(".") and f != "upload"])
+          folders.sort(key=lambda x: (0 if x.startswith("repository.") else 1, x))
+
+          for folder in folders:
+              zips = sorted(glob.glob(f"{folder}/*.zip"))
+              if zips:
+                  process_zip(zips[-1].replace("\\", "/"))
 
           for root_zip in sorted(glob.glob("*.zip")):
               process_zip(root_zip)
