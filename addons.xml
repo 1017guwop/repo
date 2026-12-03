@@ -18,7 +18,8 @@
 <addon id="plugin.video.kinoplus" name="KinoPlus" version="1.7.0" provider-name="KinoPlus">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
-    </requires>
+        <import addon="service.upnext" optional="false"/>
+  </requires>
     <extension point="xbmc.python.pluginsource" library="default.py">
         <provides>video</provides>
     </extension>
