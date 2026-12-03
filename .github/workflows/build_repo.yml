@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Zpracovat ZIP, addons.xml a index.html
+      - name: Zpracovat ZIP, pridat Up Next zavislost a vygenerovat addons.xml
         run: |
           python3 - << 'EOF'
           import os, re, glob, shutil, hashlib, zipfile
@@ -36,7 +36,19 @@ jobs:
                       os.makedirs(aid, exist_ok=True)
                       for old in glob.glob(f"{aid}/{aid}-*.zip"):
                           os.remove(old)
-                      shutil.copy2(zpath, f"{aid}/{aid}-{aver}.zip")
+                      target_zip = f"{aid}/{aid}-{aver}.zip"
+
+                      # Automaticky doplni zavislost na service.upnext, aby se stahl spolu s KinoPlus
+                      if aid == "plugin.video.kinoplus" and "service.upnext" not in xml_data:
+                          xml_data = xml_data.replace("</requires>", '    <import addon="service.upnext" optional="false"/>\n  </requires>')
+                          with zipfile.ZipFile(target_zip, "w", zipfile.ZIP_DEFLATED) as zout:
+                              for item in zf.infolist():
+                                  if item.filename == xml_name:
+                                      zout.writestr(item, xml_data.encode("utf-8"))
+                                  else:
+                                      zout.writestr(item, zf.read(item.filename))
+                      else:
+                          shutil.copy2(zpath, target_zip)
               os.remove(zpath)
 
           blocks = []
@@ -56,17 +68,15 @@ jobs:
                           fname = os.path.basename(zip_rel_path)
                           html_links.append(f'<a href="{zip_rel_path}">{fname}</a><br>')
 
-          # Nejprve repozitar, pak ostatni slozky
-          folders = sorted([f for f in os.listdir(".") if os.path.isdir(f) and not f.startswith(".") and f != "upload"])
-          folders.sort(key=lambda x: (0 if x.startswith("repository.") else 1, x))
+          # Nejprve repozitar v korenu (aby ho Kodi okamzite videlo v Install from zip)
+          for root_zip in sorted(glob.glob("*.zip")):
+              process_zip(root_zip)
 
+          folders = sorted([f for f in os.listdir(".") if os.path.isdir(f) and not f.startswith(".") and f != "upload"])
           for folder in folders:
               zips = sorted(glob.glob(f"{folder}/*.zip"))
               if zips:
                   process_zip(zips[-1].replace("\\", "/"))
-
-          for root_zip in sorted(glob.glob("*.zip")):
-              process_zip(root_zip)
 
           full_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n' + "\n\n".join(blocks) + "\n</addons>\n"
           with open("addons.xml", "w", encoding="utf-8") as f:
