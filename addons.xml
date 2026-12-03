@@ -21,7 +21,7 @@
     </extension>
 </addon>
 
-<addon id="plugin.video.kinoplus" name="KinoPlus" version="1.7.0" provider-name="KinoPlus">
+<addon id="plugin.video.kinoplus" name="KinoPlus" version="1.7.1" provider-name="KinoPlus">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="service.upnext" optional="false"/>
@@ -39,6 +39,7 @@
         <license>MIT</license>
         <assets>
             <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
         </assets>
     </extension>
 </addon>
