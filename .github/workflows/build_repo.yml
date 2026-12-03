@@ -1,0 +1,79 @@
+name: Aktualizace Kodi Repozitare
+on:
+  push:
+    paths:
+      - 'upload/*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zpracovat ZIP, addons.xml a index.html
+        run: |
+          python3 - << 'EOF'
+          import os, re, glob, shutil, hashlib, zipfile
+
+          for zpath in glob.glob("upload/*.zip"):
+              with zipfile.ZipFile(zpath, "r") as zf:
+                  xml_files = [n for n in zf.namelist() if n.endswith("/addon.xml") and n.count("/") == 1]
+                  if not xml_files:
+                      continue
+                  xml_data = zf.read(xml_files[0]).decode("utf-8")
+                  m_id = re.search(r'<addon[^>]+id="([^"]+)"', xml_data)
+                  m_ver = re.search(r'<addon[^>]+version="([^"]+)"', xml_data)
+                  if m_id and m_ver:
+                      aid, aver = m_id.group(1), m_ver.group(1)
+                      os.makedirs(aid, exist_ok=True)
+                      for old in glob.glob(f"{aid}/{aid}-*.zip"):
+                          os.remove(old)
+                      shutil.copy2(zpath, f"{aid}/{aid}-{aver}.zip")
+              os.remove(zpath)
+
+          blocks = []
+          seen_ids = set()
+          html_links = []
+
+          def process_zip(zip_rel_path):
+              with zipfile.ZipFile(zip_rel_path, "r") as zf:
+                  xml_files = [n for n in zf.namelist() if n.endswith("/addon.xml") and n.count("/") == 1]
+                  if xml_files:
+                      raw = zf.read(xml_files[0]).decode("utf-8")
+                      m_id = re.search(r'<addon[^>]+id="([^"]+)"', raw)
+                      aid = m_id.group(1) if m_id else zip_rel_path
+                      if aid not in seen_ids:
+                          seen_ids.add(aid)
+                          blocks.append(re.sub(r'<\?xml[^>]+\?>', '', raw).strip())
+                          fname = os.path.basename(zip_rel_path)
+                          html_links.append(f'<a href="{zip_rel_path}">{fname}</a><br>')
+
+          for folder in sorted(os.listdir(".")):
+              if os.path.isdir(folder) and not folder.startswith(".") and folder != "upload":
+                  zips = sorted(glob.glob(f"{folder}/*.zip"))
+                  if zips:
+                      process_zip(zips[-1].replace("\\", "/"))
+
+          for root_zip in sorted(glob.glob("*.zip")):
+              process_zip(root_zip)
+
+          full_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n' + "\n\n".join(blocks) + "\n</addons>\n"
+          with open("addons.xml", "w", encoding="utf-8") as f:
+              f.write(full_xml)
+          with open("addons.xml.md5", "w", encoding="utf-8") as f:
+              f.write(hashlib.md5(full_xml.encode("utf-8")).hexdigest())
+
+          index_html = "<!DOCTYPE html>\n<html>\n<body>\n" + "\n".join(html_links) + "\n</body>\n</html>\n"
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(index_html)
+          EOF
+      - name: Ulozit zmeny na GitHub
+        run: |
+          git config user.name "Kodi Repo Bot"
+          git config user.email "bot@://github.com"
+          git add .
+          git commit -m "Auto-update repozitare [skip ci]" || exit 0
+          git push
