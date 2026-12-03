@@ -38,7 +38,6 @@ jobs:
                           os.remove(old)
                       target_zip = f"{aid}/{aid}-{aver}.zip"
 
-                      # Automaticky doplni zavislost na service.upnext, aby se stahl spolu s KinoPlus
                       if aid == "plugin.video.kinoplus" and "service.upnext" not in xml_data:
                           xml_data = xml_data.replace("</requires>", '    <import addon="service.upnext" optional="false"/>\n  </requires>')
                           with zipfile.ZipFile(target_zip, "w", zipfile.ZIP_DEFLATED) as zout:
@@ -68,7 +67,6 @@ jobs:
                           fname = os.path.basename(zip_rel_path)
                           html_links.append(f'<a href="{zip_rel_path}">{fname}</a><br>')
 
-          # Nejprve repozitar v korenu (aby ho Kodi okamzite videlo v Install from zip)
           for root_zip in sorted(glob.glob("*.zip")):
               process_zip(root_zip)
 
@@ -91,7 +89,7 @@ jobs:
       - name: Ulozit zmeny na GitHub
         run: |
           git config user.name "Kodi Repo Bot"
-          git config user.email "bot@://github.com"
+          git config user.email "kodi-bot@example.com"
           git add .
           git commit -m "Auto-update repozitare [skip ci]" || exit 0
           git push
