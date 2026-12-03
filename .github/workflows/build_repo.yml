@@ -52,7 +52,6 @@ jobs:
 
           blocks = []
           seen_ids = set()
-          html_links = []
 
           def process_zip(zip_rel_path):
               with zipfile.ZipFile(zip_rel_path, "r") as zf:
@@ -64,11 +63,10 @@ jobs:
                       if aid not in seen_ids:
                           seen_ids.add(aid)
                           blocks.append(re.sub(r'<\?xml[^>]+\?>', '', raw).strip())
-                          fname = os.path.basename(zip_rel_path)
-                          html_links.append(f'<a href="{zip_rel_path}">{fname}</a><br>')
 
-          for root_zip in sorted(glob.glob("*.zip")):
-              process_zip(root_zip)
+          repo_zips = sorted(glob.glob("repository.kinoplus*.zip"))
+          if repo_zips:
+              process_zip(repo_zips[-1])
 
           folders = sorted([f for f in os.listdir(".") if os.path.isdir(f) and not f.startswith(".") and f != "upload"])
           for folder in folders:
@@ -82,9 +80,11 @@ jobs:
           with open("addons.xml.md5", "w", encoding="utf-8") as f:
               f.write(hashlib.md5(full_xml.encode("utf-8")).hexdigest())
 
-          index_html = "<!DOCTYPE html>\n<html>\n<body>\n" + "\n".join(html_links) + "\n</body>\n</html>\n"
-          with open("index.html", "w", encoding="utf-8") as f:
-              f.write(index_html)
+          if repo_zips:
+              rname = repo_zips[-1]
+              index_html = f'<!DOCTYPE html>\n<html>\n<body>\n<a href="{rname}">{rname}</a>\n</body>\n</html>\n'
+              with open("index.html", "w", encoding="utf-8") as f:
+                  f.write(index_html)
           EOF
       - name: Ulozit zmeny na GitHub
         run: |
