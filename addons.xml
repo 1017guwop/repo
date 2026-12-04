@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.6" provider-name="KinoPlus">
+<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.7" provider-name="KinoPlus">
     <requires>
         <import addon="xbmc.addon" version="12.0.0"/>
     </requires>
@@ -21,7 +21,7 @@
     </extension>
 </addon>
 
-<addon id="plugin.video.kinoplus" name="KinoPlus" version="1.8.2" provider-name="KinoPlus">
+<addon id="plugin.video.kinoplus" name="KinoPlus" version="1.8.3" provider-name="KinoPlus">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="service.upnext" optional="false"/>
