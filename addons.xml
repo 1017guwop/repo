@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.7" provider-name="KinoPlus">
+<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.8" provider-name="KinoPlus">
     <requires>
         <import addon="xbmc.addon" version="12.0.0"/>
     </requires>
@@ -31,8 +31,8 @@
     </extension>
     <extension point="xbmc.service" library="service.py"/>
     <extension point="xbmc.addon.metadata">
-        <summary lang="cs_CZ">KinoPlus - TMDB, ČSFD TV tipy, Chci vidět, Sport, Trakt.tv, MDBList, Up Next, Webshare.cz a Přehraj.to</summary>
-        <summary lang="en_GB">KinoPlus - TMDB, CSFD TV tips, Watchlist, Sport, Trakt.tv, MDBList, Up Next, Webshare.cz and Prehraj.to</summary>
+        <summary lang="cs_CZ">KinoPlus - TMDB, ČSFD TV tipy, Chci vidět, Sport, Trakt.tv, MDBList, Up Next a Webshare.cz</summary>
+        <summary lang="en_GB">KinoPlus - TMDB, CSFD TV tips, Watchlist, Sport, Trakt.tv, MDBList, Up Next and Webshare.cz</summary>
         <description lang="cs_CZ">Doplněk pro Kodi napojený na TMDB, ČSFD TV tipy dne, Chci vidět s Trakt.tv synchronizací, sportovní přenosy, MDBList, Up Next, chytré řazení podle bitrate, filtrování DoVi/HDR, automatické CZ titulky (Webshare/OpenSubtitles) a Webshare.cz.</description>
         <description lang="en_GB">Kodi video addon powered by TMDB API, CSFD TV tips, Watchlist with Trakt.tv sync, Sports streams, MDBList, Up Next, bitrate ranking, DoVi/HDR filters, background CZ subtitles and Webshare.cz.</description>
         <platform>all</platform>
