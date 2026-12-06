@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.11" provider-name="KinoPlus">
+<addon id="repository.kinoplus" name="KinoPlus Repository" version="1.0.12" provider-name="KinoPlus">
     <requires>
         <import addon="xbmc.addon" version="12.0.0"/>
     </requires>
